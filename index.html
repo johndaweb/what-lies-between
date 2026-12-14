@@ -2,7 +2,7 @@
 <html lang="zh-Hant">
 <head>
 <meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>WHAT LIES BETWEEN</title>
 <link href="https://fonts.googleapis.com/css2?family=Instrument+Serif:ital@0;1&family=Noto+Sans+TC:wght@400;500;700&family=Noto+Serif+TC:wght@600;900&display=swap" rel="stylesheet">
 <style>
@@ -249,6 +249,23 @@ details summary{cursor:pointer;min-height:28px}
 #sCover.leaving .startBtn{pointer-events:none}
 #sCover .posterSurface{width:100%;max-width:none}
 @media(prefers-reduced-motion:reduce){#sCover .startBtn,#sCover .startBtn svg{transition:none}}
+
+/* Mobile edge-to-edge poster and touch controls */
+#sCover[hidden], #sCover [hidden]{display:none!important}
+#sCover .posterSurface img{width:100%;height:auto;object-fit:contain;border-radius:0}
+#sCover .coverStage{bottom:calc(14px + env(safe-area-inset-bottom, 0px));padding-left:max(12px,env(safe-area-inset-left));padding-right:max(12px,env(safe-area-inset-right))}
+#sCover .startBtn{touch-action:manipulation;-webkit-tap-highlight-color:transparent}
+@media (max-width:760px){
+ #sCover{min-height:100svh;width:100%;overflow:hidden;touch-action:pan-y pinch-zoom}
+ #sCover .posterSurface{width:100%;margin:0;padding:0}
+ #sCover .startBtn{width:min(300px,calc(100vw - 32px));min-height:60px;padding:8px 10px 8px 20px;gap:12px;font-size:17px}
+ #sCover .startBtn svg{width:40px;height:40px;padding:10px}
+ #sCover .startBtn small{font-size:9px;letter-spacing:.12em}
+ #sCover .posterSurface .drift span{left:clamp(8px,var(--bubble-x),calc(100% - 152px))!important;max-width:144px;white-space:normal;overflow-wrap:anywhere;font-size:12px;padding:6px 10px;line-height:1.45}
+}
+@media (hover:none){#sCover .startBtn:hover{transform:none}#sCover .startBtn:active{transform:scale(.97)}}
+@media (max-height:480px) and (orientation:landscape){#sCover .startBtn{min-height:48px;padding:5px 10px 5px 18px}#sCover .startBtn svg{width:34px;height:34px;padding:8px}}
+
 </style>
 </head>
 <body>
@@ -516,7 +533,7 @@ poster.addEventListener('error',posterFail);
 if(poster.complete && !poster.naturalWidth) posterFail();
 if(!RM){ // 飄浮的對話泡泡
   $("drift").innerHTML=QS.concat(QS).map((q,k)=>{const side=k%2,slot=Math.floor(k/2)%5,l=side?62+slot*3:4+slot*5.5,d=20+(k*7)%12,dl=-((k*13)%20)*1.6;
-    return `<span class="${k%3===1?"me":""}" style="left:${l}%;animation-duration:${d}s;animation-delay:${dl}s">${esc(q.m)}</span>`}).join("");
+    return `<span class="${k%3===1?"me":""}" style="--bubble-x:${l}%;left:${l}%;animation-duration:${d}s;animation-delay:${dl}s">${esc(q.m)}</span>`}).join("");
 }
 function leaveCover(){if($("sCover").hidden)return;if(RM){show("sIntro");return}
   $("sCover").classList.add("leaving");setTimeout(()=>show("sIntro"),620)}
