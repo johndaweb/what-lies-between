@@ -91,10 +91,6 @@ details summary{cursor:pointer;min-height:28px}
 .coverBg{position:absolute;inset:-80px;background-size:cover;background-position:center;filter:blur(56px) saturate(1.35) brightness(.5);transform:scale(1.15);opacity:0;transition:opacity 1.4s ease;z-index:-2}
 .coverBg.on{opacity:1}
 .cover::after{content:"";position:absolute;inset:0;z-index:-1;pointer-events:none;background:radial-gradient(ellipse 70% 60% at 50% 45%,transparent 30%,rgba(0,0,0,.65) 100%)}
-.drift{position:absolute;inset:0;z-index:-1;pointer-events:none;overflow:hidden}
-.drift span{position:absolute;bottom:-60px;padding:8px 16px;border-radius:18px 18px 18px 5px;background:rgba(255,255,255,.07);border:1px solid rgba(255,255,255,.1);color:rgba(255,255,255,.45);font-size:15px;white-space:nowrap;backdrop-filter:blur(2px);animation:drift linear infinite}
-.drift span.me{border-radius:18px 18px 5px 18px;background:rgba(111,141,255,.12);border-color:rgba(111,141,255,.22)}
-@keyframes drift{0%{transform:translateY(0);opacity:0}10%{opacity:1}85%{opacity:1}100%{transform:translateY(calc(-100svh - 120px));opacity:0}}
 .coverStage{display:flex;flex-direction:column;align-items:center;gap:26px;padding:24px 18px 30px;width:100%;transition:opacity .6s ease,transform .7s cubic-bezier(.2,.7,.2,1),filter .6s}
 .cover.leaving .coverStage{opacity:0;transform:scale(1.06);filter:blur(6px)}
 .cover.leaving .coverBg{opacity:0}
@@ -159,23 +155,41 @@ details summary{cursor:pointer;min-height:28px}
 .finBtns{display:flex;flex-wrap:wrap;gap:12px;justify-content:center;margin-top:44px}
 .finBtns .light{background:#f2efe9;color:#141312}
 .finBtns .ghostd{background:transparent;color:#f2efe9;border:1.5px solid rgba(255,255,255,.25)}
-@media(max-width:600px){.flips{grid-template-columns:1fr}.flip{height:186px}.drift span{font-size:12.5px;padding:6px 12px;opacity:.55}}
+@media(max-width:600px){.flips{grid-template-columns:1fr}.flip{height:186px}}
 .resimg{display:block;width:100%;height:auto}
 .mailrow{display:flex;gap:10px;flex-wrap:wrap}.mailrow input{flex:1 1 220px}.mailrow .btn{flex:none}
 .mailbox{border-color:var(--tc,var(--blue))}
 [hidden]{display:none!important}
 @media(max-width:560px){.qrwrap{grid-template-columns:1fr;justify-items:center}.bar{grid-template-columns:6em minmax(0,1fr) 3.4em}}
-@media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}.ln,.finTitle .c{opacity:1;transform:none;filter:none}.drift{display:none}}
+@media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}.ln,.finTitle .c{opacity:1;transform:none;filter:none}}
+/* 完整海報展示：圖片與操作區分離，避免遮擋 */
+.coverBg{inset:-60px;background-image:url("images/logo.png");background-size:cover;filter:blur(65px) saturate(.85) brightness(.35);opacity:1}
+.cover::after{background:radial-gradient(ellipse at center,transparent 15%,rgba(0,0,0,.6) 100%)}
+.coverStage{height:100vh;height:100svh;min-height:0;display:grid;grid-template-rows:minmax(0,1fr) auto;justify-items:center;gap:clamp(10px,2vh,22px);padding:clamp(12px,2.5vh,28px) 18px max(16px,env(safe-area-inset-bottom));}
+.posterCard{height:100%;width:100%;min-height:0;display:grid;place-items:center;animation:rise .8s ease both}
+.posterTilt{height:100%;width:100%;display:grid;place-items:center;overflow:visible;box-shadow:none;border-radius:0}
+.posterTilt img{display:block;width:100%;height:100%;min-height:0;max-width:none;max-height:none;object-fit:contain;filter:drop-shadow(0 12px 24px rgba(0,0,0,.35))}
+.coverCta{gap:6px;align-self:end;text-align:center}
+.coverKick{font-size:15px}.coverNote{font-size:12px}.startBtn{min-height:50px}
+.coverFallback{align-self:center}
+@media(max-height:420px){.coverStage{grid-template-columns:minmax(0,1fr) auto;grid-template-rows:minmax(0,1fr);gap:16px}.coverCta{align-self:center}.startBtn{min-width:140px}}
+
+/* 海報完整置入可用空間 */
+.coverStage{max-width:1600px;grid-template-rows:minmax(0,1fr) auto;}
+.posterCard,.posterTilt{min-height:0;min-width:0;position:relative;overflow:hidden}
+.posterTilt img{position:absolute;inset:0;width:100%;height:100%;object-fit:contain;object-position:center;filter:none}
+.homeNav{display:flex;justify-content:flex-start;margin-bottom:18px}
+.homeNav button{font:inherit;font-size:14px;color:var(--ink);background:var(--card);border:1px solid var(--line);border-radius:999px;padding:8px 16px;cursor:pointer}
+@media(max-height:420px){.coverStage{grid-template-rows:minmax(0,1fr);grid-template-columns:minmax(0,1fr) auto}}
 </style>
 </head>
 <body>
 <!-- 封面海報 -->
 <section id="sCover" class="cover">
   <div class="coverBg" id="coverBg" aria-hidden="true"></div>
-  <div class="drift" id="drift" aria-hidden="true"></div>
   <div class="coverStage">
     <div class="posterCard" id="posterCard">
-      <div class="posterTilt" id="posterTilt"><img id="poster" alt="WHAT LIES BETWEEN 視覺海報"><span class="sheen"></span></div>
+      <div class="posterTilt" id="posterTilt"><img id="poster" src="images/logo.png" alt="WHAT LIES BETWEEN 視覺海報"></div>
     </div>
     <div class="coverFallback" id="coverFallback" hidden>
       <div class="en">WHAT LIES<br><i>BETWEEN</i></div>
@@ -188,7 +202,8 @@ details summary{cursor:pointer;min-height:28px}
   </div>
 </section>
 
-<div class="wrap">
+<div class="wrap" id="mainWrap" hidden>
+<nav class="homeNav"><button type="button" id="home">← 返回首頁</button></nav>
 
 <!-- 開場 -->
 <section id="sIntro" hidden>
@@ -292,12 +307,12 @@ details summary{cursor:pointer;min-height:28px}
 /* ===== 主辦人設定：每位玩家的結果都會寄一份到這個信箱 ===== */
 const CONFIG = { hostEmail: "johnny930416@gmail.com" };
 /* ===== 圖片位置：把圖檔放進 images 資料夾，檔名照下面即可（找不到圖時會自動用內建版本）=====
-   封面主視覺：images/winter.jpg
+   封面主視覺：images/logo.png
    結果圖：images/result-A.png、result-B.png、result-C.png、result-D.png
            雙重特質：result-AB.png、result-AC.png … （字母依 A→D 排序）
            多面向理解者：result-MULTI.png */
 const IMAGES = {
-  cover: "images/winter",           // 封面主視覺：images/winter.jpg（也會嘗試 .png / .jpeg / .webp）
+  cover: "images/logo",           // 封面主視覺：images/logo.png（也會嘗試 .png / .jpeg / .webp）
   result: key => `images/result-${key}`  // 會依序嘗試 .png / .jpg / .jpeg / .webp
 };
 const EXTS=[".jpg",".png",".jpeg",".webp",".JPG",".PNG"];
@@ -421,19 +436,14 @@ const isMail=m=>/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(m||"");
 let pending=-1,resultImg=null,nick="",mail="",i=0,picks=[],typingT=0,lastCard=null,lastResult=null;
 const RM=matchMedia("(prefers-reduced-motion: reduce)").matches;
 const show=id=>{["sCover","sIntro","sNick","sQ","sEnd"].forEach(s=>{const el=$(s);el.hidden=s!==id;el.classList.remove("enter","leaving")});
-  window.scrollTo(0,0);if(id!=="sCover"){const el=$(id);void el.offsetWidth;el.classList.add("enter")}};
+  $("mainWrap").hidden=id==="sCover";window.scrollTo(0,0);if(id!=="sCover"){const el=$(id);void el.offsetWidth;el.classList.add("enter")}};
 
 /* ---- 封面 ---- */
-$("poster").addEventListener("load",()=>{$("coverBg").style.backgroundImage=`url("${$("poster").src}")`;$("coverBg").classList.add("on")});
-loadFirst($("poster"),IMAGES.cover,EXTS,()=>loadFirst($("poster"),"images/main",EXTS,()=>{$("posterCard").hidden=true;$("coverFallback").hidden=false}));
-if(!RM){ // 飄浮的對話泡泡
-  $("drift").innerHTML=QS.concat(QS).map((q,k)=>{const side=k%2,slot=Math.floor(k/2)%5,l=side?66+slot*5.5:3+slot*5.5,d=20+(k*7)%12,dl=-((k*13)%20)*1.6;
-    return `<span class="${k%3===1?"me":""}" style="left:${l}%;animation-duration:${d}s;animation-delay:${dl}s">${esc(q.m)}</span>`}).join("");
-  const tilt=$("posterTilt"); // 海報 3D 傾斜
-  $("sCover").addEventListener("pointermove",e=>{const r=tilt.getBoundingClientRect(),x=(e.clientX-r.left)/r.width,y=(e.clientY-r.top)/r.height;
-    tilt.style.transform=`rotateY(${(x-.5)*10}deg) rotateX(${(.5-y)*8}deg)`;tilt.style.setProperty("--mx",x*100+"%");tilt.style.setProperty("--my",y*100+"%")});
-  $("sCover").addEventListener("pointerleave",()=>{tilt.style.transform=""});
-}
+// 海報完整顯示；若圖片不存在則顯示文字備援。
+const poster=$('poster');
+function posterFail(){ $('posterCard').hidden=true; $('coverFallback').hidden=false; $('coverBg').style.backgroundImage='none'; }
+poster.addEventListener('error',posterFail);
+if(poster.complete && !poster.naturalWidth) posterFail();
 function leaveCover(){if($("sCover").hidden)return;if(RM){show("sIntro");return}
   $("sCover").classList.add("leaving");setTimeout(()=>show("sIntro"),620)}
 const enc=o=>btoa(unescape(encodeURIComponent(JSON.stringify(o)))).replace(/\+/g,"-").replace(/\//g,"_").replace(/=+$/,"");
@@ -445,6 +455,12 @@ function fromHash(){const h=location.hash;if(!h.startsWith("#r="))return false;
     if(p.length!==N||p.some((k,j)=>!(k>=0&&k<QS[j].o.length)))return false;
     nick=String(o.n||"").slice(0,20)||"你";picks=p;
     finish({viewer:true});return true}catch(e){return false}}
+$("home").addEventListener("click",()=>{
+  if(!$('sQ').hidden && !window.confirm('返回首頁將結束目前測驗，確定返回？'))return;
+  clearTimeout(typingT); pending=-1; i=0; picks=[];
+  if(location.hash.startsWith('#r='))history.replaceState(null,'',location.pathname+location.search);
+  show('sCover'); $('start').focus();
+});
 $("start").addEventListener("click",leaveCover);
 document.addEventListener("keydown",e=>{if(e.key==="Enter"&&!$("sCover").hidden&&document.activeElement===document.body)leaveCover()});
 $("toNick").addEventListener("click",()=>{show("sNick");$("nick").focus()});
