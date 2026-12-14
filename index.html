@@ -232,6 +232,23 @@ details summary{cursor:pointer;min-height:28px}
 .coverCta{margin:0;animation:none}.coverFallback{padding:80px 16px}
 .cover.leaving{opacity:0;transition:opacity .6s ease}.cover.leaving .coverStage{transform:none;filter:none}
 @media(prefers-reduced-motion:reduce){.posterSurface .drift{display:none}}
+
+/* Floating exhibition entry, no extra page height. */
+#sCover .coverStage{position:fixed;inset:auto 0 max(22px,env(safe-area-inset-bottom)) 0;z-index:10;width:100%;height:auto;min-height:0;padding:0 16px;background:none;pointer-events:none;display:flex;align-items:center;justify-content:center}
+#sCover .coverCta{pointer-events:none;align-self:center;gap:0;width:auto;max-width:100%}
+#sCover .coverNote{display:none}
+#sCover .startBtn{pointer-events:auto;display:flex;align-items:center;justify-content:space-between;gap:26px;min-width:0;width:min(310px,calc(100vw - 32px));min-height:68px;padding:10px 12px 10px 24px;border:1px solid #ffffff70;border-radius:999px;background:rgba(20,20,24,.76);color:#fff;backdrop-filter:blur(18px);-webkit-backdrop-filter:blur(18px);box-shadow:0 8px 36px #0006,inset 0 1px 0 #ffffff30;text-align:left;letter-spacing:.12em;font-size:18px;transition:background .25s,transform .25s,box-shadow .25s}
+#sCover .startBtn .entryLabel{display:flex;flex-direction:column;gap:4px}
+#sCover .startBtn small{font-size:9px;letter-spacing:.19em;font-weight:500;color:#ffffffb0}
+#sCover .startBtn svg{width:44px;height:44px;flex:none;padding:12px;border-radius:50%;background:#f4f1ec;color:#141312;box-sizing:border-box}
+#sCover .startBtn:hover{background:rgba(20,20,24,.94);transform:translateY(-3px);box-shadow:0 12px 40px #0008}
+#sCover .startBtn:focus-visible{outline:3px solid white;outline-offset:4px}
+#sCover .startBtn:active{transform:scale(.98)}
+#sCover .startBtn::before{display:none}
+#sCover.leaving .coverStage{opacity:0;pointer-events:none}
+#sCover.leaving .startBtn{pointer-events:none}
+#sCover .posterSurface{width:100%;max-width:none}
+@media(prefers-reduced-motion:reduce){#sCover .startBtn,#sCover .startBtn svg{transition:none}}
 </style>
 </head>
 <body>
@@ -249,7 +266,7 @@ details summary{cursor:pointer;min-height:28px}
       <p class="coverEyebrow">INTERACTIVE EXPERIENCE</p>
       <h1 class="coverTitle">WHAT LIES<br><i>BETWEEN</i></h1>
       <p class="coverKick">你確定你看懂了嗎？</p>
-      <button class="startBtn" id="start"><span>開始探索</span><svg width="20" height="20" viewBox="0 0 20 20" aria-hidden="true"><path d="M4 10h11M11 5l5 5-5 5" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg></button>
+      <button class="startBtn" id="start"><span class="entryLabel"><small>ENTER THE EXPERIENCE</small><span>開始探索</span></span><svg width="20" height="20" viewBox="0 0 20 20" aria-hidden="true"><path d="M4 10h11M11 5l5 5-5 5" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg></button>
       <p class="coverNote">十段日常對話・約 3 分鐘</p>
     </div>
   </div>
@@ -516,7 +533,7 @@ $("home").addEventListener("click",()=>{
   if(!$('sQ').hidden && !window.confirm('返回首頁將結束目前測驗，確定返回？'))return;
   clearTimeout(typingT); pending=-1; i=0; picks=[];
   if(location.hash.startsWith('#r='))history.replaceState(null,'',location.pathname+location.search);
-  show('sCover'); $('start').focus();
+  show('sCover'); $('start').focus({preventScroll:true});
 });
 $("start").addEventListener("click",leaveCover);
 document.addEventListener("keydown",e=>{if(e.key==="Enter"&&!$("sCover").hidden&&document.activeElement===document.body)leaveCover()});
