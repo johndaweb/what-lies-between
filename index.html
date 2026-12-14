@@ -295,6 +295,12 @@ details summary{cursor:pointer;min-height:28px}
  #sCover .coverFallback{min-height:100svh;display:grid;place-items:center;}
 }
 
+
+/* Pure white space outside the artwork, on all screen sizes. */
+#sCover, #sCover .posterSurface { background: #fff; }
+#sCover::before { content: none; background: none; filter: none; }
+#sCover .coverStage { background: transparent; }
+
 </style>
 </head>
 <body>
