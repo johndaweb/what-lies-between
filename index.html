@@ -206,19 +206,45 @@ details summary{cursor:pointer;min-height:28px}
 }
 @media(max-height:480px) and (orientation:landscape){.coverStage{padding:10px 24px;gap:20px}.coverCta{gap:8px}.coverTitle{font-size:clamp(28px,7vh,48px)}.coverKick{font-size:15px}.startBtn{min-height:42px;margin:0}.coverEyebrow{font-size:10px}}
 
+.drift{position:absolute;inset:0;z-index:-1;pointer-events:none;overflow:hidden}
+.drift span{position:absolute;bottom:-60px;padding:8px 16px;border-radius:18px 18px 18px 5px;background:rgba(255,255,255,.07);border:1px solid rgba(255,255,255,.1);color:rgba(255,255,255,.45);font-size:15px;white-space:nowrap;backdrop-filter:blur(2px);animation:drift linear infinite}
+.drift span.me{border-radius:18px 18px 5px 18px;background:rgba(111,141,255,.12);border-color:rgba(111,141,255,.22)}
+@keyframes drift{0%{transform:translateY(0);opacity:0}10%{opacity:1}85%{opacity:1}100%{transform:translateY(calc(-100svh - 120px));opacity:0}}
+
+/* Full-screen layered poster */
+.coverBg{inset:0;transform:none;filter:none;opacity:1;background-size:contain;background-repeat:no-repeat;background-position:center;background-color:#101010}
+.cover::after{z-index:-1;background:linear-gradient(0deg,rgba(0,0,0,.8),transparent 27%)}
+.drift{z-index:0}.drift span{color:rgba(255,255,255,.75);background:rgba(0,0,0,.23);text-shadow:0 1px 5px #000}
+.coverStage{position:relative;z-index:1;display:flex;flex-direction:column;justify-content:flex-end;align-items:center;max-width:none;height:100svh;padding:16px 18px max(24px,env(safe-area-inset-bottom));pointer-events:none}
+.posterCard{display:none!important}.coverFallback{margin:auto;text-align:center}.coverCta{pointer-events:auto;align-items:center;text-align:center;gap:8px;width:auto;max-width:100%}.coverTitle,.coverEyebrow,.coverKick{display:none}.startBtn{min-height:48px;min-width:190px;border-radius:999px;margin:0}.coverNote{color:#fff;text-shadow:0 1px 6px #000}
+.cover.leaving .drift{opacity:0;transition:opacity .5s}
+@media(prefers-reduced-motion:reduce){.drift{display:none}}
+
+/* Scrollable edge-to-edge poster: natural image height, overlay follows artwork. */
+.cover{display:block;min-height:100svh;overflow:hidden;position:relative;background:#101010}
+.cover::after{display:none}
+.posterSurface{position:relative;width:100%;overflow:hidden;isolation:isolate}
+.posterSurface img{display:block;width:100%;height:auto;max-width:none;max-height:none;margin:0}
+.posterSurface .drift{position:absolute;inset:0;z-index:2;overflow:hidden;pointer-events:none;container-type:size}
+.posterSurface .drift span{bottom:-60px;max-width:30%;white-space:nowrap;font-size:clamp(12px,1.5vw,22px);color:#fff;background:rgba(12,12,12,.38);border:1px solid #ffffff40;text-shadow:0 1px 5px #000;animation-name:posterDrift}
+@keyframes posterDrift{0%{transform:translateY(0);opacity:0}10%{opacity:.85}85%{opacity:.85}100%{transform:translateY(calc(-100cqh - 120px));opacity:0}}
+.coverStage{height:auto;min-height:0;max-width:none;display:flex;position:relative;padding:32px 18px max(36px,env(safe-area-inset-bottom));background:#101010;gap:12px;pointer-events:auto}
+.coverCta{margin:0;animation:none}.coverFallback{padding:80px 16px}
+.cover.leaving{opacity:0;transition:opacity .6s ease}.cover.leaving .coverStage{transform:none;filter:none}
+@media(prefers-reduced-motion:reduce){.posterSurface .drift{display:none}}
 </style>
 </head>
 <body>
 <!-- 封面海報 -->
 <section id="sCover" class="cover">
-  <div class="coverBg" id="coverBg" aria-hidden="true"></div>
+  <div class="posterSurface" id="posterCard">
+    <img id="poster" src="images/logo.png" alt="WHAT LIES BETWEEN 視覺海報">
+    <div class="drift" id="drift" aria-hidden="true"></div>
+  </div>
+  <div class="coverFallback" id="coverFallback" hidden>
+    <div class="en">WHAT LIES<br><i>BETWEEN</i></div>
+  </div>
   <div class="coverStage">
-    <div class="posterCard" id="posterCard">
-      <div class="posterTilt" id="posterTilt"><img id="poster" src="images/logo.png" alt="WHAT LIES BETWEEN 視覺海報"></div>
-    </div>
-    <div class="coverFallback" id="coverFallback" hidden>
-      <div class="en">WHAT LIES<br><i>BETWEEN</i></div>
-    </div>
     <div class="coverCta">
       <p class="coverEyebrow">INTERACTIVE EXPERIENCE</p>
       <h1 class="coverTitle">WHAT LIES<br><i>BETWEEN</i></h1>
@@ -468,9 +494,13 @@ const show=id=>{["sCover","sIntro","sNick","sQ","sEnd"].forEach(s=>{const el=$(s
 /* ---- 封面 ---- */
 // 海報完整顯示；若圖片不存在則顯示文字備援。
 const poster=$('poster');
-function posterFail(){ $('posterCard').hidden=true; $('coverFallback').hidden=false; $('coverBg').style.backgroundImage='none'; }
+function posterFail(){ $('posterCard').hidden=true; $('coverFallback').hidden=false;  }
 poster.addEventListener('error',posterFail);
 if(poster.complete && !poster.naturalWidth) posterFail();
+if(!RM){ // 飄浮的對話泡泡
+  $("drift").innerHTML=QS.concat(QS).map((q,k)=>{const side=k%2,slot=Math.floor(k/2)%5,l=side?62+slot*3:4+slot*5.5,d=20+(k*7)%12,dl=-((k*13)%20)*1.6;
+    return `<span class="${k%3===1?"me":""}" style="left:${l}%;animation-duration:${d}s;animation-delay:${dl}s">${esc(q.m)}</span>`}).join("");
+}
 function leaveCover(){if($("sCover").hidden)return;if(RM){show("sIntro");return}
   $("sCover").classList.add("leaving");setTimeout(()=>show("sIntro"),620)}
 const enc=o=>btoa(unescape(encodeURIComponent(JSON.stringify(o)))).replace(/\+/g,"-").replace(/\//g,"_").replace(/=+$/,"");
