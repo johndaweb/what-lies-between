@@ -427,7 +427,7 @@ details summary{cursor:pointer;min-height:28px}
 <script src="https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js"></script>
 <script>
 /* ===== 主辦人設定：每位玩家的結果都會寄一份到這個信箱 ===== */
-const CONFIG = { hostEmail: "johnny930416@gmail.com", siteUrl: "https://johndaweb.github.io/what-lies-between/" };
+const CONFIG = { hostEmail: "johnny930416@gmail.com", formToken: "0e76bad2e9a45521a5ed9f0dabc55e4d", siteUrl: "https://johndaweb.github.io/what-lies-between/" };
 /* ===== 圖片位置：把圖檔放進 images 資料夾，檔名照下面即可（找不到圖時會自動用內建版本）=====
    封面主視覺：images/logo.png
    結果圖：images/result-A.png、result-B.png、result-C.png、result-D.png
@@ -665,7 +665,7 @@ function finish(opt={}){
   $("finTitle").classList.remove("in");
   show("sEnd");$("status").hidden=true;$("rmail").value=mail;$("sendBtn").disabled=false;
   makeQR();observeFinale();
-  if(!opt.viewer&&isMail(mail))send(R,s);   // 完成後自動寄出
+  if(!opt.viewer&&isMail(mail)){ $("sendBtn").disabled=true; send(R,s).finally(()=>{$("sendBtn").disabled=false}); }   // 完成後自動寄出
   else $("status").hidden=true;
 }
 
@@ -681,11 +681,11 @@ async function send(R,s){
   const subject=`WHAT LIES BETWEEN｜${nick}：${R.name}`,body=summary(R,s);
   st.hidden=false;st.className="status";st.textContent="正在把結果寄到 "+mail+" …";
   try{
-    if(!isMail(host))throw new Error("主辦人信箱尚未設定");
+    if(!/^[a-f0-9]{32}$/i.test(CONFIG.formToken))throw new Error("FormSubmit 識別碼尚未設定");
     const payload=Object.assign({_subject:subject,_template:"table",_captcha:"false"},
       mail&&mail.toLowerCase()!==host.toLowerCase()?{_cc:mail}:{},
       {"暱稱":nick,"Email":mail||"（未填）","理解類型":`${R.name}（${R.en}）`,"四項理解傾向":ORDER.map(k=>`${LABEL[k]} ${s[k]}/${N}`).join("、"),"完整結果":body,"測驗網站":CONFIG.siteUrl});
-    const res=await fetch("https://formsubmit.co/ajax/"+encodeURIComponent(host),{method:"POST",headers:{"Content-Type":"application/json",Accept:"application/json"},body:JSON.stringify(payload)});
+    const res=await fetch("https://formsubmit.co/ajax/"+encodeURIComponent(CONFIG.formToken),{method:"POST",headers:{"Content-Type":"application/json",Accept:"application/json"},body:JSON.stringify(payload)});
     let j={};try{j=await res.json()}catch(e){}
     if(!res.ok||String(j.success)!=="true")throw new Error(j.message||("HTTP "+res.status));
     st.className="status ok";st.textContent=`寄送服務已接受寄送至 ${mail} 的請求，請到信箱確認（也可能在垃圾郵件或「促銷內容」）。`;
