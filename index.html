@@ -427,7 +427,7 @@ details summary{cursor:pointer;min-height:28px}
 <script src="https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js"></script>
 <script>
 /* ===== 主辦人設定：每位玩家的結果都會寄一份到這個信箱 ===== */
-const CONFIG = { hostEmail: "johnny930416@gmail.com" };
+const CONFIG = { hostEmail: "johnny930416@gmail.com", siteUrl: "https://johndaweb.github.io/what-lies-between/" };
 /* ===== 圖片位置：把圖檔放進 images 資料夾，檔名照下面即可（找不到圖時會自動用內建版本）=====
    封面主視覺：images/logo.png
    結果圖：images/result-A.png、result-B.png、result-C.png、result-D.png
@@ -575,7 +575,7 @@ function leaveCover(){if($("sCover").hidden)return;if(RM){show("sIntro");return}
 const enc=o=>btoa(unescape(encodeURIComponent(JSON.stringify(o)))).replace(/\+/g,"-").replace(/\//g,"_").replace(/=+$/,"");
 const dec=t=>JSON.parse(decodeURIComponent(escape(atob(t.replace(/-/g,"+").replace(/_/g,"/")))));
 const isWeb=/^https?:$/.test(location.protocol);
-function shareUrl(){return location.origin+location.pathname+"#r="+enc({n:nick,p:picks.join("")})}
+function shareUrl(){return CONFIG.siteUrl+"#r="+enc({n:nick,p:picks.join("")})}
 function fromHash(){const h=location.hash;if(!h.startsWith("#r="))return false;
   try{const o=dec(h.slice(3)),p=String(o.p||"").split("").map(Number);
     if(p.length!==N||p.some((k,j)=>!(k>=0&&k<QS[j].o.length)))return false;
@@ -684,11 +684,11 @@ async function send(R,s){
     if(!isMail(host))throw new Error("主辦人信箱尚未設定");
     const payload=Object.assign({_subject:subject,_template:"table",_captcha:"false"},
       mail&&mail.toLowerCase()!==host.toLowerCase()?{_cc:mail}:{},
-      {"暱稱":nick,"Email":mail||"（未填）","理解類型":`${R.name}（${R.en}）`,"四項理解傾向":ORDER.map(k=>`${LABEL[k]} ${s[k]}/${N}`).join("、"),"完整結果":body});
+      {"暱稱":nick,"Email":mail||"（未填）","理解類型":`${R.name}（${R.en}）`,"四項理解傾向":ORDER.map(k=>`${LABEL[k]} ${s[k]}/${N}`).join("、"),"完整結果":body,"測驗網站":CONFIG.siteUrl});
     const res=await fetch("https://formsubmit.co/ajax/"+encodeURIComponent(host),{method:"POST",headers:{"Content-Type":"application/json",Accept:"application/json"},body:JSON.stringify(payload)});
     let j={};try{j=await res.json()}catch(e){}
-    if(!res.ok||String(j.success)==="false")throw new Error(j.message||("HTTP "+res.status));
-    st.className="status ok";st.textContent=`結果已寄到 ${mail}，請到信箱查看（也可能在垃圾郵件或「促銷內容」）。`;
+    if(!res.ok||String(j.success)!=="true")throw new Error(j.message||("HTTP "+res.status));
+    st.className="status ok";st.textContent=`寄送服務已接受寄送至 ${mail} 的請求，請到信箱確認（也可能在垃圾郵件或「促銷內容」）。`;
     return true;
   }catch(e){
     const m=(e&&e.message)||"";
@@ -705,7 +705,7 @@ $("dl").addEventListener("click",()=>{if(!lastCard)return;
   img.src=url});
 function makeQR(){
   if(!isWeb){$("take").hidden=true;return}   // 用電腦檔案直接開啟時沒有網址，不顯示
-  const site=location.origin+location.pathname.replace(/index\.html$/,"");
+  const site=CONFIG.siteUrl;
   $("takeText").innerHTML="用手機相機掃描，就能開始這個測驗。<br><span class=\"hint\">"+esc(site)+"</span>";
   $("qr").innerHTML="";try{new QRCode($("qr"),{text:site,width:180,height:180,correctLevel:QRCode.CorrectLevel.M})}catch(x){$("qr").textContent="QR code 載入失敗，請確認網路"}
   $("take").hidden=false;
